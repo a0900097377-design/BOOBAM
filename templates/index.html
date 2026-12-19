@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOOBAM 鍋物｜溫火慢熬・台灣精選鍋物</title>
+  <meta name="description" content="BOOBAM 鍋物，每日慢熬八小時的川味赤焰麻辣與黃金豚骨老母雞湯底，嚴選日本 A5 和牛與產地直送海鮮。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <!-- 導覽列 -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">鍋</span>
+        <span class="brand-text">
+          <strong>BOOBAM</strong>
+          <small>精品鍋物</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="主導覽">
+        <a href="#broths">湯底特色</a>
+        <a href="#menu">嚴選菜單</a>
+        <a href="#craft">職人精神</a>
+        <a href="#locations">門市資訊</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="cart-toggle" id="cartToggle" type="button" aria-label="開啟點餐試算清單">
+          <span>點餐清單</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+        <a href="#reservation" class="btn btn-primary btn-sm">立即訂位</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 主視覺 Hero -->
+    <section class="hero">
+      <div class="hero-media" aria-hidden="true">
+        <img src="{{ url_for('static', filename='images/hero-hotpot.jpg') }}" alt="BOOBAM 雙色鴛鴦鍋主視覺" />
+        <div class="hero-overlay"></div>
+      </div>
+
+      <div class="container hero-content">
+        <p class="eyebrow">TAIPEI · ARTISAN HOT POT</p>
+        <h1 class="hero-title">
+          溫火慢熬，<br />
+          沸騰一夜的<span>暖意</span>。
+        </h1>
+        <p class="hero-subtitle">
+          每日清晨現熬八小時的川味麻辣與老母雞金湯，搭配產地直送日本 A5 和牛與鮮甜海味，在沉靜木質空間裡，細細品味一鍋純粹。
+        </p>
+
+        <div class="hero-cta">
+          <a href="#reservation" class="btn btn-primary">線上預約席位</a>
+          <a href="#menu" class="btn btn-ghost">瀏覽嚴選菜單</a>
+        </div>
+
+        <div class="hero-meta">
+          <div class="meta-item">
+            <strong>08 hrs</strong>
+            <span>每日慢火現熬高湯</span>
+          </div>
+          <div class="meta-divider"></div>
+          <div class="meta-item">
+            <strong>A5 Wagyu</strong>
+            <span>日本宮崎和牛直送</span>
+          </div>
+          <div class="meta-divider"></div>
+          <div class="meta-item">
+            <strong>信義 / 大安</strong>
+            <span>雙門市開放線上訂位</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 招牌湯底 -->
+    <section class="section" id="broths">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">SIGNATURE BROTHS</p>
+          <h2>四款靈魂湯底</h2>
+          <p class="section-desc">可單鍋細品，也可任選兩款組成鴛鴦鍋（湯底每鍋計費，麻辣鴨血豆腐無限續加）。</p>
+        </div>
+
+        <div class="broth-grid">
+          {% for broth in broths %}
+          <article class="broth-card" style="--accent: {{ broth.color }}">
+            <div class="broth-top">
+              <span class="broth-tag">{{ broth.tag }}</span>
+              <span class="broth-price">NT$ {{ broth.price }}</span>
+            </div>
+            <h3>{{ broth.name }}</h3>
+            <p class="broth-en">{{ broth.en }}</p>
+            <p class="broth-desc">{{ broth.desc }}</p>
+            <div class="broth-foot">
+              <span class="spice-label">辣度</span>
+              <div class="spice-dots" aria-label="辣度 {{ broth.spice }} 顆">
+                {% for i in range(3) %}
+                <span class="dot {% if i < broth.spice %}active{% endif %}"></span>
+                {% endfor %}
+                <span class="spice-text">{% if broth.spice == 0 %}不辣{% elif broth.spice == 3 %}中辣 / 可調{% endif %}</span>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- 嚴選菜單 -->
+    <section class="section section-alt" id="menu">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">CURATED MENU</p>
+          <h2>嚴選食材菜單</h2>
+          <p class="section-desc">點擊品項右下角「+ 加入」即可在點餐清單中即時試算整桌消費（另加 10% 服務費）。</p>
+        </div>
+
+        <div class="menu-tabs" role="tablist" aria-label="菜單分類">
+          {% for cat in categories %}
+          <button
+            class="tab-btn {% if loop.first %}active{% endif %}"
+            type="button"
+            role="tab"
+            data-category="{{ cat }}"
+            aria-selected="{{ 'true' if loop.first else 'false' }}"
+          >
+            {{ cat }}
+          </button>
+          {% endfor %}
+        </div>
+
+        <div class="menu-grid" id="menuGrid">
+          {% for item in menu_items %}
+          <article class="menu-card" data-category="{{ item.category }}">
+            <div class="menu-card-head">
+              <div>
+                <div class="menu-title-row">
+                  <h3>{{ item.name }}</h3>
+                  {% if item.badge %}
+                  <span class="dish-badge">{{ item.badge }}</span>
+                  {% endif %}
+                </div>
+                <span class="menu-spec">{{ item.category }} · {{ item.spec }}</span>
+              </div>
+              <span class="menu-price">NT$ {{ item.price }}</span>
+            </div>
+            <p class="menu-desc">{{ item.desc }}</p>
+            <div class="menu-card-foot">
+              <button
+                class="add-btn"
+                type="button"
+                data-id="{{ item.id }}"
+                data-name="{{ item.name }}"
+                data-price="{{ item.price }}"
+              >
+                + 加入清單
+              </button>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- 品牌故事 / 職人精神 -->
+    <section class="section" id="craft">
+      <div class="container craft-grid">
+        <div class="craft-media">
+          <img src="{{ url_for('static', filename='images/ingredients.jpg') }}" alt="BOOBAM 和牛與海鮮嚴選食材" />
+          <div class="craft-caption">
+            <span>每日 06:00 產地直送</span>
+            <strong>溫體現切・冰鎮鎖鮮</strong>
+          </div>
+        </div>
+
+        <div class="craft-content">
+          <p class="eyebrow">THE CRAFT</p>
+          <h2>一鍋好湯，<br />從火候與時間開始。</h2>
+          <p>
+            BOOBAM 取名自高湯沸騰時輕聲冒泡的聲響。我們不追求浮誇擺盤，而是把心力留在每一個看不見的細節：炒香花椒的油溫、肉片入口的厚度，以及能讓朋友好好聊天的溫暖燈光。
+          </p>
+
+          <ul class="craft-pillars">
+            <li>
+              <span class="pillar-num">01</span>
+              <div>
+                <h4>天然慢熬・無人工濃縮</h4>
+                <p>每一鍋高湯皆以大骨、蔬果與乾貨當日熬製，喝起來溫潤不口渴。</p>
+              </div>
+            </li>
+            <li>
+              <span class="pillar-num">02</span>
+              <div>
+                <h4>黃金厚度・原塊現切</h4>
+                <p>依肉品部位調整 1.8mm 至 2.4mm 切片，兼顧柔嫩口感與湯汁附著。</p>
+              </div>
+            </li>
+            <li>
+              <span class="pillar-num">03</span>
+              <div>
+                <h4>主廚特調・五款沾醬</h4>
+                <p>焙煎胡麻、秘製沙茶、柚子醋與手工辣油，依肉品與海鮮自由搭配。</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 線上訂位 -->
+    <section class="section section-alt" id="reservation">
+      <div class="container reservation-layout">
+        <div class="reservation-info">
+          <p class="eyebrow">RESERVATION</p>
+          <h2>預約您的暖心席位</h2>
+          <p>
+            線上開放 1 至 12 位訂位；若需要獨立包廂、慶生佈置或企業包場，歡迎直接來電門市由專人為您安排。
+          </p>
+
+          <div class="notice-box">
+            <strong>用餐小提醒</strong>
+            <ul>
+              <li>訂位保留 10 分鐘，如需更改時間請提前來電告知。</li>
+              <li>每位成人低消 NT$ 500，用餐時間 110 分鐘。</li>
+              <li>本網站為無資料庫展示版，送出後會產生即時預約編號供測試確認。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="reservation-card">
+          <form id="reservationForm" novalidate>
+            <div class="form-row">
+              <label>
+                選擇門市
+                <select name="branch" required>
+                  {% for b in branches %}
+                  <option value="{{ b.id }}">{{ b.name }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+              <label>
+                用餐人數
+                <select name="guests" required>
+                  {% for n in range(1, 13) %}
+                  <option value="{{ n }}" {% if n == 2 %}selected{% endif %}>{{ n }} 位</option>
+                  {% endfor %}
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>
+                預約日期
+                <input type="date" name="date" id="bookingDate" required />
+              </label>
+              <label>
+                預約時段
+                <select name="time" required>
+                  <option value="11:30">11:30</option>
+                  <option value="12:30">12:30</option>
+                  <option value="17:30">17:30</option>
+                  <option value="18:30" selected>18:30</option>
+                  <option value="19:30">19:30</option>
+                  <option value="20:30">20:30</option>
+                  <option value="21:30">21:30</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>
+                聯絡姓名
+                <input type="text" name="name" placeholder="王小明" required />
+              </label>
+              <label>
+                手機號碼
+                <input type="tel" name="phone" placeholder="0912-345-678" required />
+              </label>
+            </div>
+
+            <label>
+              座位偏好
+              <select name="seating">
+                <option value="皆可">皆可</option>
+                <option value="方桌區">方桌區（適合聚餐）</option>
+                <option value="吧台席">吧台席（單人/雙人推薦）</option>
+                <option value="半開放包廂">半開放包廂（4 人以上）</option>
+              </select>
+            </label>
+
+            <label>
+              備註需求（選填）
+              <textarea name="notes" rows="2" placeholder="例如：慶生、不吃牛、需要兒童座椅…"></textarea>
+            </label>
+
+            <p class="form-error" id="formError" role="alert" hidden></p>
+
+            <button class="btn btn-primary btn-full" type="submit" id="submitBookingBtn">
+              確認送出訂位
+            </button>
+          </form>
+
+          <div class="booking-success" id="bookingSuccess" hidden>
+            <div class="success-icon">✓</div>
+            <h3>已收到您的訂位申請</h3>
+            <p class="booking-code">預約編號：<strong id="resCode">BB-000000</strong></p>
+            <dl class="booking-summary" id="resSummary"></dl>
+            <p class="booking-note" id="resMessage"></p>
+            <button class="btn btn-ghost btn-full" type="button" id="resetBookingBtn">再預約一筆</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 門市資訊 -->
+    <section class="section" id="locations">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">LOCATIONS</p>
+          <h2>門市資訊</h2>
+        </div>
+
+        <div class="branch-grid">
+          {% for b in branches %}
+          <article class="branch-card">
+            <h3>{{ b.name }}</h3>
+            <dl>
+              <div>
+                <dt>地址</dt>
+                <dd>{{ b.address }}</dd>
+              </div>
+              <div>
+                <dt>交通</dt>
+                <dd>{{ b.mrt }}</dd>
+              </div>
+              <div>
+                <dt>電話</dt>
+                <dd>{{ b.phone }}</dd>
+              </div>
+              <div>
+                <dt>營業時間</dt>
+                <dd>{{ b.hours }}</dd>
+              </div>
+            </dl>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <span class="brand-mark">鍋</span>
+        <span class="brand-text">
+          <strong>BOOBAM 鍋物</strong>
+          <small>溫火慢熬・台灣精選鍋物</small>
+        </span>
+      </div>
+      <p class="footer-copy">© 2026 BOOBAM Hot Pot. All rights reserved. · Flask + Vercel 部署</p>
+    </div>
+  </footer>
+
+  <!-- 點餐試算側邊抽屜 -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="點餐試算清單" hidden>
+    <div class="drawer-head">
+      <div>
+        <h3>點餐試算清單</h3>
+        <small>到店前先估算整桌金額</small>
+      </div>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="關閉">×</button>
+    </div>
+
+    <div class="drawer-body" id="cartItems">
+      <p class="cart-empty">尚未加入任何品項，到「嚴選菜單」點擊 + 加入清單試試看。</p>
+    </div>
+
+    <div class="drawer-foot">
+      <div class="total-row">
+        <span>餐點小計</span>
+        <strong id="cartSubtotal">NT$ 0</strong>
+      </div>
+      <div class="total-row sub">
+        <span>預估服務費（10%）</span>
+        <span id="cartService">NT$ 0</span>
+      </div>
+      <div class="total-row grand">
+        <span>預估總金額</span>
+        <strong id="cartTotal">NT$ 0</strong>
+      </div>
+      <button class="btn btn-primary btn-full" id="drawerReserveBtn" type="button">
+        前往預約席位
+      </button>
+    </div>
+  </aside>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
