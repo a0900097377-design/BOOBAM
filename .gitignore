@@ -1,0 +1,21 @@
+# 環境變數與機密（絕對不要推上 GitHub）
+.env
+.env.*
+!.env.example
+
+# Python 暫存與虛擬環境
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Vercel 本地設定
+.vercel/
+
+# IDE / 作業系統雜檔
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
